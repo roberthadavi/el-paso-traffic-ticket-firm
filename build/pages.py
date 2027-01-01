@@ -141,6 +141,19 @@ def lead_form(kind="hire", heading=None):
 <div class="msg" role="status" aria-live="polite"></div>
 </form>'''
 
+def contact_form():
+    """Short message form on the Contact page → Worker /api/contact."""
+    return '''<form class="form" data-lead="contact" method="post" action="/api/contact" style="max-width:760px;margin:34px auto 0">
+<h2 style="margin-top:0">Send Us a Message</h2><p>Have a question about a ticket or a warrant? Write to us and the office will get back to you.</p>
+<div class="row"><div><label for="c-name">Full name *</label><input id="c-name" name="name" required autocomplete="name"></div><div><label for="c-phone">Phone *</label><input id="c-phone" name="phone" type="tel" required autocomplete="tel" placeholder="915-555-1234"></div></div>
+<label for="c-email">Email (optional)</label><input id="c-email" name="email" type="email" autocomplete="email">
+<label for="c-msg">How can we help? *</label><textarea id="c-msg" name="message" rows="5" required></textarea>
+<label class="hp" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<button class="btn" type="submit">Send Message</button>
+<p class="note">Sending a message does not create an attorney-client relationship. See our <a href="/privacy-policy/">privacy policy</a>.</p>
+<div class="msg" role="status" aria-live="polite"></div>
+</form>'''
+
 SERVICES = ["Red Light Ticket Citation (Non-camera)", "Animal Control Tickets", "Financial Responsibility / No Insurance Ticket", "CDL License – Commercial Driver's License Violations", "Texas State Trooper Violations", "Stop Sign Tickets", "Speeding in School Zone Tickets", "Code A Restrictions / Driving Without Corrective Lenses", "All Moving Violations", "Trucking Violations", "Ordinance Violations", "All Class C Misdemeanors including animal control tickets, open container, and many more", "Failure to Appear Warrant Dismissal (Recall of Warrants)"]
 
 def _svc_tiles():
@@ -419,6 +432,7 @@ def body_contact():
     <div class="item"><h2>Our Location</h2><p><strong>El Paso Traffic Ticket Firm – West</strong><br><a href="{SITE['maps']}" target="_blank" rel="noopener">7362 Remcon Cir<br>El Paso, TX 79912</a></p></div>
     <div class="item"><h2>Phone</h2><p><a href="tel:{SITE['phone_e164']}">{PH}</a><br><span style="font-weight:400;color:var(--muted);font-size:.9rem">Call us — no office visit is necessary</span></p></div>
   </div>
+  {contact_form()}
   <iframe class="map" src="https://www.google.com/maps?q=7362+Remcon+Cir,+El+Paso,+TX+79912&output=embed" title="Map to El Paso Traffic Ticket Firm – West, 7362 Remcon Cir, El Paso, TX 79912" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
 </div></section>
 <section class="sec alt"><div class="wrap layout">

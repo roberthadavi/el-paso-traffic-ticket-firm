@@ -10,9 +10,11 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
+  "send_email": [{ "name": "EMAIL" }],
   "vars": {
-    "LEAD_TO_EMAIL": "help@elpasotrafficticketfirm.com",
-    "LEAD_FROM_EMAIL": "El Paso Traffic Ticket Firm <leads@elpasotrafficticketfirm.com>"
+    "LEAD_TO_EMAIL": "help@trafficticketstexas.com",
+    "LEAD_FROM_EMAIL": "noreply@elpasotrafficticket.com",
+    "LEAD_FROM_NAME": "El Paso Traffic Ticket Firm West"
   },
   "observability": { "enabled": true }
   // Secret to set in the dashboard or `npx wrangler secret put RESEND_API_KEY`

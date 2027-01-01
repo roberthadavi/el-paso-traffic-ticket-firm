@@ -1,6 +1,6 @@
 // elpasotrafficticketfirm.com — Cloudflare Worker
 // Serves the static site from ./public (assets binding), handles legacy WordPress URLs,
-// and receives lead-form posts at /api/contact (sent by email through Resend).
+// and receives lead-form posts at /api/contact (sent by Cloudflare Email Sending, binding EMAIL).
 
 const CANONICAL_HOST = "elpasotrafficticketfirm.com";
 
@@ -58,7 +58,7 @@ async function handleContact(request, env) {
   if (!name || !phone) return json({ ok: false, error: "missing_fields" }, 400);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "bad_email" }, 400);
 
-  const kind = data.form === "lookup" ? "Ticket / Warrant Lookup" : "Hire Me";
+  const kind = data.form === "lookup" ? "Ticket / Warrant Lookup" : data.form === "contact" ? "Contact Form" : "Hire Me";
   const fields = ["ticket_type", "count", "warrants", "citation", "dob", "dl", "court", "message", "page"];
   const rows = [["Name", name], ["Phone", phone], ["Email", email]]
     .concat(fields.filter((f) => data[f]).map((f) => [f.replace(/_/g, " "), String(data[f]).slice(0, 2000)]))
@@ -68,19 +68,22 @@ async function handleContact(request, env) {
   const html = `<h2 style="font-family:Arial">New website lead — ${esc(kind)}</h2><table style="font-family:Arial;border-collapse:collapse">${rows}</table><p style="font-family:Arial;color:#777;font-size:12px">Sent from elpasotrafficticketfirm.com · IP ${esc(ip)} · ${new Date().toISOString()}</p>`;
   const text = [["Name", name], ["Phone", phone], ["Email", email]].concat(fields.filter((f) => data[f]).map((f) => [f, data[f]])).map(([k, v]) => `${k}: ${v}`).join("\n");
 
-  if (!env.RESEND_API_KEY) {
-    console.log("Lead received but RESEND_API_KEY is not set:\n" + text);
+  const to = env.LEAD_TO_EMAIL || "help@trafficticketstexas.com";
+  const subject = `West website (${kind}): ${name} (${phone})`.replace(/[\r\n]+/g, " ");
+  if (!env.EMAIL) {
+    console.log("EMAIL binding missing, message not sent");
     return json({ ok: false, error: "not_configured" }, 503);
   }
-  const to = (env.LEAD_TO_EMAIL || "help@elpasotrafficticketfirm.com").split(",").map((s) => s.trim());
-  const from = env.LEAD_FROM_EMAIL || "El Paso Traffic Ticket Firm <leads@elpasotrafficticketfirm.com>";
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to, reply_to: email || undefined, subject: `New lead (${kind}): ${name} — ${data.ticket_type || data.court || "traffic ticket"}`, html, text }),
-  });
-  if (!res.ok) {
-    console.log("Resend error", res.status, await res.text());
+  try {
+    // Cloudflare Email Sending, same as elpasotrafficticket.com. The sender domain must be onboarded there.
+    await env.EMAIL.send({
+      to,
+      from: { email: env.LEAD_FROM_EMAIL || "noreply@elpasotrafficticket.com", name: env.LEAD_FROM_NAME || "El Paso Traffic Ticket Firm West" },
+      replyTo: email || to,
+      subject, html, text,
+    });
+  } catch (e) {
+    console.log("Email send failed", e && e.message);
     return json({ ok: false, error: "send_failed" }, 502);
   }
   return json({ ok: true });
